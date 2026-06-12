@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LA CASONA — Sistema de Gestión</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+ :root {
+  --bg: #eee3c4;
+  --surface: #ffffff;
+  --surface2: #f5f5f5;
+  --border: #d6cbb0;
+
+  --accent: #d58240;   /* naranja */
+  --accent2: #1c2d34;  /* azul oscuro */
+  --accent3: #b04a4a;
+  --accent4: #4a7b8c;
+
+  --text: #1c2d34;
+  --muted: #7a7a7a;
+
+  --sidebar-w: 220px;
+}
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    width: var(--sidebar-w);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+  .logo-sub { font-size: 11px; color: var(--muted); margin-top: 2px; letter-spacing: 1.5px; text-transform: uppercase; }
+
+  nav { flex: 1; padding: 16px 0; overflow-y: auto; }
+  .nav-group-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 16px 20px 6px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 20px;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+    font-size: 13.5px;
+  }
+  .nav-item:hover { color: var(--text); background: var(--surface2); }
+  .nav-item.active {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    background: rgba(232,184,75,0.07);
+  }
+  .nav-icon { font-size: 16px; width: 18px; text-align: center; }
+
+  .user-bar {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .user-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 13px; color: #000;
+    flex-shrink: 0;
+  }
+  .user-name { font-size: 13px; font-weight: 500; }
+  .user-role { font-size: 11px; color: var(--muted); }
+  .logout-btn {
+    margin-left: auto; background: none; border: none;
+    color: var(--muted); cursor: pointer; font-size: 16px;
+    transition: color 0.15s;
+  }
+  .logout-btn:hover { color: var(--accent3); }
+
+  /* ── MAIN ── */
+  #main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .page-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 20px; }
+  .topbar-actions { display: flex; gap: 10px; }
+
+  .btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.15s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: var(--accent); color: #000; }
+  .btn-primary:hover { background: #f0c85a; transform: translateY(-1px); }
+  .btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-danger { background: rgba(232,75,106,0.15); color: var(--accent3); border: 1px solid rgba(232,75,106,0.3); }
+  .btn-danger:hover { background: rgba(232,75,106,0.25); }
+  .btn-success { background: rgba(75,232,160,0.15); color: var(--accent2); border: 1px solid rgba(75,232,160,0.3); }
+  .btn-success:hover { background: rgba(75,232,160,0.25); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+
+  #content { padding: 28px 32px; flex: 1; }
+
+  /* ── VIEWS ── */
+  .view { display: none; }
+  .view.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+  /* ── CARDS / STATS ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--c, var(--accent));
+  }
+  .stat-label { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+  .stat-value { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; margin: 8px 0 4px; }
+  .stat-change { font-size: 12px; color: var(--accent2); }
+
+  /* ── TABLE ── */
+  .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .table-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .table-header h3 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; }
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { border-bottom: 1px solid var(--border); }
+  th {
+    padding: 12px 20px;
+    text-align: left;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface2); }
+  td { padding: 14px 20px; font-size: 13.5px; }
+
+  /* ── BADGES ── */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 500; letter-spacing: 0.5px;
+  }
+  .badge-green { background: rgba(75,232,160,0.12); color: var(--accent2); border: 1px solid rgba(75,232,160,0.25); }
+  .badge-yellow { background: rgba(232,184,75,0.12); color: var(--accent); border: 1px solid rgba(232,184,75,0.25); }
+  .badge-red { background: rgba(232,75,106,0.12); color: var(--accent3); border: 1px solid rgba(232,75,106,0.25); }
+  .badge-blue { background: rgba(75,155,232,0.12); color: var(--accent4); border: 1px solid rgba(75,155,232,0.25); }
+  .badge-gray { background: rgba(122,125,135,0.15); color: var(--muted); border: 1px solid rgba(122,125,135,0.25); }
+
+  /* ── ROLE COLORS ── */
+  .role-gerente { --rc: #e84b6a; }
+  .role-mesero { --rc: #e8b84b; }
+  .role-cocinero { --rc: #4be8a0; }
+  .role-repartidor { --rc: #4b9be8; }
+  .role-encargado { --rc: #c04be8; }
+
+  /* ── FORM / MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; animation: fadeIn 0.15s ease; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 100%; max-width: 480px;
+    padding: 28px;
+    position: relative;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 18px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .close-modal {
+    position: absolute; top: 20px; right: 20px;
+    background: none; border: none; color: var(--muted);
+    cursor: pointer; font-size: 20px;
+    transition: color 0.15s;
+  }
+  .close-modal:hover { color: var(--text); }
+
+  .form-group { margin-bottom: 16px; }
+  .form-label { display: block; font-size: 12px; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 6px; }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; padding: 10px 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13.5px;
+    transition: border-color 0.15s;
+    outline: none;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--accent);
+  }
+  .form-select option { background: var(--surface2); }
+  .form-textarea { resize: vertical; min-height: 80px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+
+  /* ── ORDER BUILDER ── */
+  .order-layout { display: grid; grid-template-columns: 1fr 320px; gap: 20px; }
+  .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .menu-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .menu-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+  .menu-card-cat { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+  .menu-card-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; margin: 6px 0 4px; }
+  .menu-card-price { color: var(--accent); font-weight: 600; font-size: 15px; }
+  .menu-card-desc { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+  .add-indicator {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--accent); color: #000;
+    font-size: 16px; font-weight: 700;
+    margin-top: 10px;
+    transition: transform 0.15s;
+  }
+  .menu-card:hover .add-indicator { transform: scale(1.15); }
+
+  .cart-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    position: sticky; top: 80px;
+    align-self: start;
+  }
+  .cart-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 16px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .cart-empty { color: var(--muted); font-size: 13px; text-align: center; padding: 30px 0; }
+  .cart-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .cart-item-name { flex: 1; font-size: 13px; }
+  .cart-qty-ctrl { display: flex; align-items: center; gap: 8px; }
+  .qty-btn { background: var(--surface2); border: 1px solid var(--border); color: var(--text); width: 24px; height: 24px; border-radius: 6px; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; transition: all 0.1s; }
+  .qty-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .cart-item-price { font-size: 13px; color: var(--accent); min-width: 50px; text-align: right; }
+  .cart-total { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 16px; }
+  .cart-footer { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+
+  /* ── SEARCH ── */
+  .search-bar {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    margin-bottom: 16px;
+  }
+  .search-bar input {
+    background: none; border: none; color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 13.5px;
+    flex: 1; outline: none;
+  }
+  .search-icon { color: var(--muted); }
+
+  /* ── NOTIFICATIONS ── */
+  #toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: 13.5px;
+    display: flex; align-items: center; gap: 10px;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 999;
+    min-width: 240px;
+  }
+  #toast.show { transform: none; opacity: 1; }
+  .toast-icon { font-size: 18px; }
+
+  /* ── TABS ── */
+  .tabs { display: flex; gap: 4px; margin-bottom: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 4px; width: fit-content; }
+  .tab { padding: 8px 16px; border-radius: 7px; cursor: pointer; font-size: 13px; color: var(--muted); transition: all 0.15s; }
+  .tab.active { background: var(--accent); color: #000; font-weight: 600; }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  /* ── PRICE GRID ── */
+  .price-categories { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .price-cat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .price-cat-header { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .price-cat-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; }
+  .price-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .price-item:last-child { border-bottom: none; }
+  .price-item-actions { display: flex; gap: 6px; }
+
+  /* ── DELIVERY MAP STYLE ── */
+  .delivery-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .delivery-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .delivery-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+  .delivery-id { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; color: var(--muted); }
+  .delivery-customer { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+  .delivery-address { font-size: 12px; color: var(--muted); }
+  .delivery-progress { margin-top: 14px; }
+  .progress-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; margin-top: 6px; }
+  .progress-fill { height: 100%; border-radius: 2px; background: var(--accent2); transition: width 0.3s; }
+  .delivery-steps { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: 6px; }
+
+  /* ── LOGIN ── */
+  #login-screen {
+    position: fixed; inset: 0;
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 9999;
+  }
+  .login-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px;
+    width: 100%; max-width: 420px;
+    text-align: center;
+  }
+  .login-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 32px; color: var(--accent); margin-bottom: 4px; }
+  .login-tagline { color: var(--muted); font-size: 13px; margin-bottom: 32px; }
+  .login-box .form-group { text-align: left; }
+  .login-roles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+  .role-chip {
+    padding: 8px 10px; border-radius: 8px;
+    border: 1.5px solid var(--border);
+    cursor: pointer; font-size: 12px; font-weight: 500;
+    text-align: center; transition: all 0.15s;
+    color: var(--muted);
+  }
+  .role-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .role-chip.selected { background: rgba(232,184,75,0.1); border-color: var(--accent); color: var(--accent); }
+
+  /* ── MISC ── */
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .section-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 18px; }
+  .divider { height: 1px; background: var(--border); margin: 24px 0; }
+  .text-muted { color: var(--muted); }
+  .flex-gap { display: flex; gap: 10px; align-items: center; }
+  .chip {
+    padding: 3px 10px; border-radius: 20px; font-size: 11px;
+    background: var(--surface2); border: 1px solid var(--border); color: var(--muted);
+  }
+  
+  .carousel {
+  position: relative;
+  width: 100%;
+  height: 220px;
+  overflow: hidden;
+  border-radius: 14px;
+  margin-bottom: 25px;
+}
+
+.carousel-track {
+  display: flex;
+  transition: transform 0.5s ease;
+}
+
+.carousel img {
+  width: 100%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.carousel-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0,0,0,0.4);
+  border: none;
+  color: white;
+  font-size: 20px;
+  padding: 10px;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.carousel-btn.prev { left: 10px; }
+.carousel-btn.next { right: 10px; }
+
+.logo-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-img {
+  width: 70px;
+  height: 70px;
+  object-fit: contain;
+}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN SCREEN ══ -->
+<div id="login-screen">
+  <div class="login-box">
+<div class="logo-title">
+  <img src="CASONA.jpg" class="logo-img">
+  LA CASONA
+</div>
+    <div class="login-tagline">Sistema de Gestión de Restaurante</div>
+    <div class="form-group">
+      <label class="form-label">USUARIO</label>
+      <input class="form-input" id="login-user" type="text" placeholder="Nombre de usuario">
+    </div>
+    <div class="form-group">
+      <label class="form-label">CONTRASEÑA</label>
+      <input class="form-input" id="login-pass" type="password" placeholder="••••••••">
+    </div>
+    <div class="form-group">
+      <label class="form-label">INGRESAR COMO</label>
+      <div class="login-roles">
+        <div class="role-chip selected" onclick="selectRole('Gerente', this)">👔 Gerente</div>
+        <div class="role-chip" onclick="selectRole('Mesero', this)">🍽️ Mesero</div>
+        <div class="role-chip" onclick="selectRole('Cocinero', this)">👨‍🍳 Cocinero</div>
+        <div class="role-chip" onclick="selectRole('Repartidor', this)">🛵 Repartidor</div>
+        <div class="role-chip" onclick="selectRole('Encargado', this)">📋 Encargado</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;" onclick="doLogin()">
+      Ingresar al Sistema →
+    </button>
+  </div>
+</div>
+
+<!-- ══ SIDEBAR ══ -->
+<div id="sidebar">
+  <div class="logo">
+    <div class="logo-title">LA CASONA</div>
+    <div class="logo-sub">Sistema de Gestión</div>
+  </div>
+  <nav>
+    <div class="nav-group-label">Principal</div>
+    <div class="nav-item active" onclick="showView('dashboard', this)">
+      <span class="nav-icon">📊</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="showView('pedidos', this)">
+      <span class="nav-icon">🧾</span> Pedidos
+    </div>
+    <div class="nav-item" onclick="showView('nuevo-pedido', this)">
+      <span class="nav-icon">➕</span> Nuevo Pedido
+    </div>
+    <div class="nav-item" onclick="showView('entregas', this)">
+      <span class="nav-icon">🛵</span> Entregas
+    </div>
+    <div class="nav-group-label">Administración</div>
+    <div class="nav-item" onclick="showView('menu', this)">
+      <span class="nav-icon">🍽️</span> Menú & Precios
+    </div>
+    <div class="nav-item" onclick="showView('usuarios', this)">
+      <span class="nav-icon">👥</span> Usuarios
+    </div>
+  </nav>
+  <div class="user-bar">
+    <div class="user-avatar" id="sb-avatar">G</div>
+    <div>
+      <div class="user-name" id="sb-name">Gerente</div>
+      <div class="user-role" id="sb-role">Administrador</div>
+    </div>
+    <button class="logout-btn" onclick="doLogout()" title="Cerrar sesión">⏻</button>
+  </div>
+</div>
+
+<!-- ══ MAIN ══ -->
+<div id="main">
+  <div class="topbar">
+    <div class="page-title" id="page-title">Dashboard</div> <div class="telefono-box">
+  <span>Contáctanos:</span>
+  <a href="tel:+529611234567">
+    📞 961 123 4567
+  </a>
+</div>
+    <div class="topbar-actions" id="topbar-actions"></div>
+  </div>
+
+  <div id="content">
+
+    <!-- ── DASHBOARD ── -->
+	<div id="content">
+	<!-- ══ CARRUSEL ══ -->
+<div class="carousel">
+  <div class="carousel-track">
+    <img src="COMIDA1.png">
+    <img src="COMIDA2.png">
+  </div>
+
+  <button class="carousel-btn prev">❮</button>
+  <button class="carousel-btn next">❯</button>
+</div> 
+    <div class="view active" id="view-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card" style="--c:var(--accent)">
+          <div class="stat-label">Pedidos Hoy</div>
+          <div class="stat-value" id="stat-pedidos">0</div>
+          <div class="stat-change">↑ En proceso</div>
+        </div>
+        <div class="stat-card" style="--c:var(--accent2)">
+          <div class="stat-label">Ingresos Hoy</div>
+          <div class="stat-value" id="stat-ingresos">$0</div>
+          <div class="stat-change">↑ Actualizado</div>
+        </div>
+        <div class="stat-card" style="--c:var(--accent3)">
+          <div class="stat-label">Pendientes</div>
+          <div class="stat-value" id="stat-pendientes">0</div>
+          <div class="stat-change">Requieren atención</div>
+        </div>
+        <div class="stat-card" style="--c:var(--accent4)">
+          <div class="stat-label">Usuarios Activos</div>
+          <div class="stat-value" id="stat-usuarios">0</div>
+          <div class="stat-change">En sistema</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-header">
+          <h3>Últimos Pedidos</h3>
+          <button class="btn btn-ghost btn-sm" onclick="showView('pedidos', document.querySelector('[onclick*=pedidos]'))">Ver todos →</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th># Pedido</th>
+              <th>Mesa / Cliente</th>
+              <th>Items</th>
+              <th>Total</th>
+              <th>Estado</th>
+              <th>Hora</th>
+            </tr>
+          </thead>
+          <tbody id="dashboard-orders-tbody">
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── PEDIDOS ── -->
+    <div class="view" id="view-pedidos">
+      <div class="tabs">
+        <div class="tab active" onclick="filterOrders('todos', this)">Todos</div>
+        <div class="tab" onclick="filterOrders('pendiente', this)">Pendientes</div>
+        <div class="tab" onclick="filterOrders('preparando', this)">Preparando</div>
+        <div class="tab" onclick="filterOrders('listo', this)">Listos</div>
+        <div class="tab" onclick="filterOrders('entregado', this)">Entregados</div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header">
+          <h3>Gestión de Pedidos</h3>
+          <div class="flex-gap">
+            <div class="search-bar" style="margin:0;width:220px;">
+              <span class="search-icon">🔍</span>
+              <input type="text" placeholder="Buscar pedido..." oninput="searchOrders(this.value)">
+            </div>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th># Pedido</th>
+              <th>Mesa / Cliente</th>
+              <th>Mesero</th>
+              <th>Items</th>
+              <th>Total</th>
+              <th>Estado</th>
+              <th>Hora</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="orders-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── NUEVO PEDIDO ── -->
+    <div class="view" id="view-nuevo-pedido">
+      <div class="order-layout">
+        <div>
+          <div class="section-header">
+            <div class="section-title">Seleccionar Items</div>
+            <div class="flex-gap">
+              <div class="tabs" style="margin:0;">
+                <div class="tab active" onclick="filterMenu('todos', this)">Todo</div>
+                <div class="tab" onclick="filterMenu('Platos Fuertes', this)">Platos</div>
+                <div class="tab" onclick="filterMenu('Entradas', this)">Entradas</div>
+                <div class="tab" onclick="filterMenu('Postres', this)">Postres</div>
+                <div class="tab" onclick="filterMenu('Bebidas', this)">Bebidas</div>
+              </div>
+            </div>
+          </div>
+          <div class="menu-grid" id="menu-grid"></div>
+        </div>
+        <div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label class="form-label">TIPO DE PEDIDO</label>
+            <select class="form-select" id="order-type">
+              <option value="mesa">🪑 Mesa</option>
+              <option value="para-llevar">📦 Para Llevar</option>
+              <option value="domicilio">🛵 Domicilio</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label class="form-label">MESA / CLIENTE</label>
+            <input class="form-input" id="order-table" placeholder="Mesa 1 / Nombre cliente">
+          </div>
+          <div class="form-group" style="margin-bottom:12px;" id="address-group" style="display:none;">
+            <label class="form-label">DIRECCIÓN DE ENTREGA</label>
+            <input class="form-input" id="order-address" placeholder="Calle y número...">
+          </div>
+          <div class="form-group" style="margin-bottom:16px;">
+            <label class="form-label">NOTAS</label>
+            <textarea class="form-textarea" id="order-notes" placeholder="Sin cebolla, bien cocido..."></textarea>
+          </div>
+          <div class="cart-panel" style="position:static;">
+            <div class="cart-title">🛒 Pedido Actual</div>
+            <div id="cart-items"><div class="cart-empty">Agrega items del menú</div></div>
+            <div class="cart-total">
+              <span>Total</span>
+              <span id="cart-total">$0.00</span>
+            </div>
+            <div class="cart-footer">
+              <button class="btn btn-primary" style="justify-content:center;" onclick="submitOrder()">✓ Enviar Pedido a Cocina</button>
+              <button class="btn btn-ghost" style="justify-content:center;" onclick="clearCart()">✕ Limpiar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ENTREGAS ── -->
+    <div class="view" id="view-entregas">
+      <div class="section-header">
+        <div class="section-title">Seguimiento de Entregas</div>
+      </div>
+      <div class="delivery-cards" id="delivery-cards"></div>
+    </div>
+
+    <!-- ── MENÚ & PRECIOS ── -->
+    <div class="view" id="view-menu">
+      <div class="section-header">
+        <div class="section-title">Menú & Precios</div>
+        <button class="btn btn-primary" onclick="openMenuModal()">+ Agregar Platillo</button>
+      </div>
+      <div class="price-categories" id="price-categories"></div>
+    </div>
+
+    <!-- ── USUARIOS ── -->
+    <div class="view" id="view-usuarios">
+      <div class="section-header">
+        <div class="section-title">Gestión de Usuarios</div>
+        <button class="btn btn-primary" onclick="openUserModal()">+ Agregar Usuario</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Usuario</th>
+              <th>Nombre Completo</th>
+              <th>Rol</th>
+              <th>Turno</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="users-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ══ MODALES ══ -->
+
+<!-- Modal Nuevo Usuario -->
+<div class="modal-overlay" id="modal-usuario">
+  <div class="modal">
+    <div class="modal-title">👤 Registrar Usuario</div>
+    <button class="close-modal" onclick="closeModal('modal-usuario')">✕</button>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">NOMBRE</label>
+        <input class="form-input" id="u-nombre" placeholder="Nombre">
+      </div>
+      <div class="form-group">
+        <label class="form-label">APELLIDO</label>
+        <input class="form-input" id="u-apellido" placeholder="Apellido">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">USUARIO</label>
+      <input class="form-input" id="u-user" placeholder="usuario123">
+    </div>
+    <div class="form-group">
+      <label class="form-label">CONTRASEÑA</label>
+      <input class="form-input" id="u-pass" type="password" placeholder="••••••••">
+    </div>
+    <div class="form-group">
+      <label class="form-label">ROL</label>
+      <select class="form-select" id="u-rol">
+        <option value="Gerente">👔 Gerente</option>
+        <option value="Encargado">📋 Encargado</option>
+        <option value="Mesero">🍽️ Mesero</option>
+        <option value="Cocinero">👨‍🍳 Cocinero</option>
+        <option value="Repartidor">🛵 Repartidor</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">TURNO</label>
+      <select class="form-select" id="u-turno">
+        <option value="Mañana">🌅 Mañana (7am–3pm)</option>
+        <option value="Tarde">🌇 Tarde (3pm–11pm)</option>
+        <option value="Completo">🌐 Completo</option>
+      </select>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-usuario')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveUser()">Guardar Usuario</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Nuevo Platillo -->
+<div class="modal-overlay" id="modal-menu">
+  <div class="modal">
+    <div class="modal-title">🍽️ Agregar Platillo</div>
+    <button class="close-modal" onclick="closeModal('modal-menu')">✕</button>
+    <div class="form-group">
+      <label class="form-label">NOMBRE DEL PLATILLO</label>
+      <input class="form-input" id="m-nombre" placeholder="Ej. Osso Buco">
+    </div>
+    <div class="form-group">
+      <label class="form-label">CATEGORÍA</label>
+      <select class="form-select" id="m-cat">
+        <option>Platos Fuertes</option>
+        <option>Entradas</option>
+        <option>Postres</option>
+        <option>Bebidas</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">PRECIO</label>
+        <input class="form-input" id="m-precio" type="number" placeholder="0.00">
+      </div>
+      <div class="form-group">
+        <label class="form-label">COSTO</label>
+        <input class="form-input" id="m-costo" type="number" placeholder="0.00">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">DESCRIPCIÓN</label>
+      <textarea class="form-textarea" id="m-desc" placeholder="Descripción del platillo..."></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">DISPONIBILIDAD</label>
+      <select class="form-select" id="m-disp">
+        <option value="true">✅ Disponible</option>
+        <option value="false">❌ No Disponible</option>
+      </select>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-menu')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveMenuItem()">Guardar Platillo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Detalle Pedido -->
+<div class="modal-overlay" id="modal-pedido">
+  <div class="modal" style="max-width:540px;">
+    <div class="modal-title" id="modal-pedido-title">Detalle Pedido</div>
+    <button class="close-modal" onclick="closeModal('modal-pedido')">✕</button>
+    <div id="modal-pedido-content"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"><span class="toast-icon" id="toast-icon">✓</span><span id="toast-msg"></span></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════════
+let currentRole = 'Gerente';
+let currentUser = 'Admin';
+let orderFilter = 'todos';
+let menuFilter = 'todos';
+let cart = [];
+let orderCounter = 1000;
+
+let menuItems = [
+  { id:1, name:'Osso Buco', cat:'Platos Fuertes', price:25.89, cost:10, desc:'Slow cooked veal en salsa de vino blanco y tomate.', available:true },
+  { id:2, name:'Pappardelle Mimmo', cat:'Platos Fuertes', price:16.89, cost:6, desc:'Pasta ancha con mariscos, mantequilla, salvia y aceite de trufa.', available:true },
+  { id:3, name:'Trippa Satriano', cat:'Platos Fuertes', price:17.89, cost:7, desc:'Atún cubierto de hierbas con tomates, aceitunas y capers.', available:true },
+  { id:4, name:'Filetto Di Manzo', cat:'Platos Fuertes', price:18.89, cost:8, desc:'Medallón premium con verduras y reducción de oxtail.', available:true },
+  { id:5, name:'Carpaccio', cat:'Entradas', price:12.50, cost:4, desc:'Res en láminas finas con alcaparras y parmesano.', available:true },
+  { id:6, name:'Bruschetta', cat:'Entradas', price:8.50, cost:2, desc:'Pan tostado con tomate fresco, albahaca y aceite de oliva.', available:true },
+  { id:7, name:'Tiramisú', cat:'Postres', price:9.00, cost:3, desc:'Clásico italiano con mascarpone y espresso.', available:true },
+  { id:8, name:'Panna Cotta', cat:'Postres', price:8.50, cost:2.5, desc:'Con coulis de frutos rojos.', available:true },
+  { id:9, name:'Agua Mineral', cat:'Bebidas', price:3.50, cost:0.5, desc:'500ml.', available:true },
+  { id:10, name:'Vino de la Casa', cat:'Bebidas', price:7.50, cost:2, desc:'Copa de vino tinto o blanco.', available:true },
+];
+
+let orders = [
+  { id:1001, table:'Mesa 3', customer:'Carlos López', mesero:'Ana R.', items:[{name:'Osso Buco',qty:1,price:25.89},{name:'Vino de la Casa',qty:2,price:7.50}], total:40.89, status:'preparando', type:'mesa', time:'14:32', address:'' },
+  { id:1002, table:'Mesa 1', customer:'', mesero:'Luis M.', items:[{name:'Bruschetta',qty:2,price:8.50},{name:'Pappardelle Mimmo',qty:1,price:16.89}], total:33.89, status:'listo', type:'mesa', time:'14:15', address:'' },
+  { id:1003, table:'Ana García', customer:'Ana García', mesero:'Pedro S.', items:[{name:'Tiramisú',qty:1,price:9.00},{name:'Agua Mineral',qty:2,price:3.50}], total:16.00, status:'pendiente', type:'domicilio', time:'14:45', address:'Av. Central 123' },
+  { id:1004, table:'Mesa 5', customer:'', mesero:'Ana R.', items:[{name:'Filetto Di Manzo',qty:2,price:18.89}], total:37.78, status:'entregado', type:'mesa', time:'13:50', address:'' },
+];
+
+let users = [
+  { id:1, username:'admin', name:'María', lastname:'González', role:'Gerente', turno:'Completo', active:true },
+  { id:2, username:'ana.r', name:'Ana', lastname:'Rodríguez', role:'Mesero', turno:'Tarde', active:true },
+  { id:3, username:'luis.m', name:'Luis', lastname:'Martínez', role:'Mesero', turno:'Mañana', active:true },
+  { id:4, username:'chef1', name:'Roberto', lastname:'Sánchez', role:'Cocinero', turno:'Completo', active:true },
+  { id:5, username:'rep1', name:'Carlos', lastname:'Díaz', role:'Repartidor', turno:'Tarde', active:true },
+  { id:6, username:'enc1', name:'Patricia', lastname:'López', role:'Encargado', turno:'Mañana', active:false },
+];
+
+orderCounter = 1005;
+
+// ══════════════════════════════════════════════════════
+// LOGIN
+// ══════════════════════════════════════════════════════
+function selectRole(r, el) {
+  document.querySelectorAll('.role-chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  currentRole = r;
+}
+
+function doLogin() {
+  const u = document.getElementById('login-user').value.trim() || 'Admin';
+  currentUser = u;
+  document.getElementById('sb-name').textContent = u;
+  document.getElementById('sb-role').textContent = currentRole;
+  document.getElementById('sb-avatar').textContent = u[0].toUpperCase();
+  document.getElementById('login-screen').style.display = 'none';
+  refreshAll();
+  showToast('Bienvenido, ' + u + ' (' + currentRole + ')', '👋');
+}
+
+function doLogout() {
+  document.getElementById('login-screen').style.display = 'flex';
+}
+
+// ══════════════════════════════════════════════════════
+// NAV
+// ══════════════════════════════════════════════════════
+function showView(id, el) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('view-' + id).classList.add('active');
+  if(el) el.classList.add('active');
+  const titles = { dashboard:'Dashboard', pedidos:'Pedidos', 'nuevo-pedido':'Nuevo Pedido', entregas:'Entregas', menu:'Menú & Precios', usuarios:'Usuarios' };
+  document.getElementById('page-title').textContent = titles[id] || id;
+  const acts = document.getElementById('topbar-actions');
+  acts.innerHTML = '';
+  if(id==='pedidos') {
+    acts.innerHTML = `<button class="btn btn-primary" onclick="showView('nuevo-pedido', document.querySelector('[onclick*=nuevo-pedido]'))">+ Nuevo Pedido</button>`;
+  }
+  if(id==='nuevo-pedido') renderMenuGrid();
+  if(id==='menu') renderPrices();
+  if(id==='usuarios') renderUsers();
+  if(id==='pedidos') renderOrders();
+  if(id==='entregas') renderDeliveries();
+  if(id==='dashboard') renderDashboard();
+}
+
+// ══════════════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════════════
+function renderDashboard() {
+  const today = orders;
+  const total = today.reduce((s,o)=>s+o.total,0);
+  const pending = today.filter(o=>o.status==='pendiente').length;
+  document.getElementById('stat-pedidos').textContent = today.length;
+  document.getElementById('stat-ingresos').textContent = '$'+total.toFixed(2);
+  document.getElementById('stat-pendientes').textContent = pending;
+  document.getElementById('stat-usuarios').textContent = users.filter(u=>u.active).length;
+
+  const tbody = document.getElementById('dashboard-orders-tbody');
+  tbody.innerHTML = orders.slice(-5).reverse().map(o => `
+    <tr>
+      <td><span style="font-family:'Syne',sans-serif;font-weight:700;color:var(--accent)">#${o.id}</span></td>
+      <td>${o.table}</td>
+      <td>${o.items.length} items</td>
+      <td style="color:var(--accent2);font-weight:600">$${o.total.toFixed(2)}</td>
+      <td>${statusBadge(o.status)}</td>
+      <td style="color:var(--muted)">${o.time}</td>
+    </tr>
+  `).join('');
+}
+
+// ══════════════════════════════════════════════════════
+// ORDERS
+// ══════════════════════════════════════════════════════
+function statusBadge(s) {
+  const m = { pendiente:'badge-yellow', preparando:'badge-blue', listo:'badge-green', entregado:'badge-gray', cancelado:'badge-red' };
+  const labels = { pendiente:'⏳ Pendiente', preparando:'🔥 Preparando', listo:'✅ Listo', entregado:'📦 Entregado', cancelado:'✕ Cancelado' };
+  return `<span class="badge ${m[s]||'badge-gray'}">${labels[s]||s}</span>`;
+}
+
+function renderOrders(data) {
+  const list = data || orders.filter(o => orderFilter==='todos' || o.status===orderFilter);
+  const tbody = document.getElementById('orders-tbody');
+  if(!tbody) return;
+  tbody.innerHTML = list.length ? list.map(o => `
+    <tr>
+      <td><span style="font-family:'Syne',sans-serif;font-weight:700;color:var(--accent)">#${o.id}</span></td>
+      <td>${o.table}${o.customer ? ' — ' + o.customer : ''}</td>
+      <td>${o.mesero}</td>
+      <td>${o.items.length} items</td>
+      <td style="color:var(--accent2);font-weight:600">$${o.total.toFixed(2)}</td>
+      <td>${statusBadge(o.status)}</td>
+      <td style="color:var(--muted)">${o.time}</td>
+      <td>
+        <div class="flex-gap">
+          <button class="btn btn-ghost btn-sm" onclick="viewOrder(${o.id})">👁</button>
+          ${o.status!=='entregado'&&o.status!=='cancelado' ? `<button class="btn btn-success btn-sm" onclick="advanceOrder(${o.id})">→</button>` : ''}
+          ${o.status==='pendiente' ? `<button class="btn btn-danger btn-sm" onclick="cancelOrder(${o.id})">✕</button>` : ''}
+        </div>
+      </td>
+    </tr>
+  `).join('') : `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:30px;">No hay pedidos</td></tr>`;
+}
+
+function filterOrders(f, el) {
+  orderFilter = f;
+  document.querySelectorAll('#view-pedidos .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderOrders();
+}
+
+function searchOrders(v) {
+  const q = v.toLowerCase();
+  const r = orders.filter(o => String(o.id).includes(q) || o.table.toLowerCase().includes(q) || (o.customer||'').toLowerCase().includes(q));
+  renderOrders(r);
+}
+
+function advanceOrder(id) {
+  const o = orders.find(x=>x.id===id);
+  if(!o) return;
+  const next = { pendiente:'preparando', preparando:'listo', listo:'entregado' };
+  if(next[o.status]) { o.status = next[o.status]; renderOrders(); showToast(`Pedido #${id} → ${o.status}`, '✓'); }
+}
+
+function cancelOrder(id) {
+  const o = orders.find(x=>x.id===id);
+  if(o) { o.status='cancelado'; renderOrders(); showToast(`Pedido #${id} cancelado`, '✕'); }
+}
+
+function viewOrder(id) {
+  const o = orders.find(x=>x.id===id);
+  if(!o) return;
+  document.getElementById('modal-pedido-title').textContent = `Pedido #${o.id} — ${o.table}`;
+  document.getElementById('modal-pedido-content').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+      <div><div class="form-label">TIPO</div><div style="margin-top:4px;">${o.type==='domicilio'?'🛵 Domicilio':o.type==='para-llevar'?'📦 Para Llevar':'🪑 Mesa'}</div></div>
+      <div><div class="form-label">ESTADO</div><div style="margin-top:4px;">${statusBadge(o.status)}</div></div>
+      <div><div class="form-label">MESERO</div><div style="margin-top:4px;">${o.mesero}</div></div>
+      <div><div class="form-label">HORA</div><div style="margin-top:4px;">${o.time}</div></div>
+      ${o.address?`<div style="grid-column:span 2"><div class="form-label">DIRECCIÓN</div><div style="margin-top:4px;">${o.address}</div></div>`:''}
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Platillo</th><th>Cant.</th><th>Precio</th><th>Subtotal</th></tr></thead>
+        <tbody>${o.items.map(i=>`<tr><td>${i.name}</td><td>${i.qty}</td><td>$${i.price.toFixed(2)}</td><td style="color:var(--accent2)">$${(i.qty*i.price).toFixed(2)}</td></tr>`).join('')}
+        <tr style="border-top:2px solid var(--accent);"><td colspan="3" style="text-align:right;font-weight:700;font-family:'Syne',sans-serif;">TOTAL</td><td style="color:var(--accent);font-weight:700;font-size:16px;">$${o.total.toFixed(2)}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="form-actions">
+      ${o.status!=='entregado'&&o.status!=='cancelado'?`<button class="btn btn-success" onclick="advanceOrder(${o.id});closeModal('modal-pedido')">Avanzar Estado →</button>`:''}
+      <button class="btn btn-ghost" onclick="closeModal('modal-pedido')">Cerrar</button>
+    </div>
+  `;
+  openModal('modal-pedido');
+}
+
+// ══════════════════════════════════════════════════════
+// NEW ORDER
+// ══════════════════════════════════════════════════════
+function filterMenu(cat, el) {
+  menuFilter = cat;
+  document.querySelectorAll('#view-nuevo-pedido .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderMenuGrid();
+}
+
+function renderMenuGrid() {
+  const list = menuFilter==='todos' ? menuItems : menuItems.filter(m=>m.cat===menuFilter);
+  document.getElementById('menu-grid').innerHTML = list.filter(m=>m.available).map(m => `
+    <div class="menu-card" onclick="addToCart(${m.id})">
+      <div class="menu-card-cat">${m.cat}</div>
+      <div class="menu-card-name">${m.name}</div>
+      <div class="menu-card-price">$${m.price.toFixed(2)}</div>
+      <div class="menu-card-desc">${m.desc}</div>
+      <div class="add-indicator">+</div>
+    </div>
+  `).join('');
+}
+
+function addToCart(id) {
+  const item = menuItems.find(m=>m.id===id);
+  if(!item) return;
+  const existing = cart.find(c=>c.id===id);
+  if(existing) { existing.qty++; }
+  else { cart.push({ id, name:item.name, price:item.price, qty:1 }); }
+  renderCart();
+  showToast(item.name + ' agregado', '+');
+}
+
+function renderCart() {
+  const el = document.getElementById('cart-items');
+  if(!cart.length) { el.innerHTML = '<div class="cart-empty">Agrega items del menú</div>'; document.getElementById('cart-total').textContent='$0.00'; return; }
+  el.innerHTML = cart.map(c => `
+    <div class="cart-item">
+      <div class="cart-item-name">${c.name}</div>
+      <div class="cart-qty-ctrl">
+        <button class="qty-btn" onclick="changeQty(${c.id},-1)">−</button>
+        <span style="font-size:13px;min-width:18px;text-align:center;">${c.qty}</span>
+        <button class="qty-btn" onclick="changeQty(${c.id},1)">+</button>
+      </div>
+      <div class="cart-item-price">$${(c.price*c.qty).toFixed(2)}</div>
+    </div>
+  `).join('');
+  const total = cart.reduce((s,c)=>s+c.price*c.qty,0);
+  document.getElementById('cart-total').textContent = '$'+total.toFixed(2);
+}
+
+function changeQty(id, delta) {
+  const i = cart.findIndex(c=>c.id===id);
+  if(i<0) return;
+  cart[i].qty += delta;
+  if(cart[i].qty<=0) cart.splice(i,1);
+  renderCart();
+}
+
+function clearCart() { cart=[]; renderCart(); }
+
+function submitOrder() {
+  if(!cart.length) { showToast('Agrega al menos un item', '⚠️'); return; }
+  const table = document.getElementById('order-table').value.trim() || 'Mesa ?';
+  const type = document.getElementById('order-type').value;
+  const notes = document.getElementById('order-notes').value;
+  const address = document.getElementById('order-address') ? document.getElementById('order-address').value : '';
+  const total = cart.reduce((s,c)=>s+c.price*c.qty,0);
+  const now = new Date();
+  const time = now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
+  const order = {
+    id: orderCounter++,
+    table, customer: type==='domicilio'?table:'',
+    mesero: currentUser,
+    items: cart.map(c=>({name:c.name, qty:c.qty, price:c.price})),
+    total, status:'pendiente', type, time, address, notes
+  };
+  orders.push(order);
+  clearCart();
+  document.getElementById('order-table').value = '';
+  document.getElementById('order-notes').value = '';
+  showToast(`Pedido #${order.id} enviado a cocina ✓`, '🔥');
+}
+
+// ══════════════════════════════════════════════════════
+// DELIVERIES
+// ══════════════════════════════════════════════════════
+function renderDeliveries() {
+  const domicilios = orders.filter(o=>o.type==='domicilio' && o.status!=='entregado' && o.status!=='cancelado');
+  const el = document.getElementById('delivery-cards');
+  if(!domicilios.length) { el.innerHTML = '<div style="color:var(--muted);text-align:center;padding:60px;">No hay entregas activas</div>'; return; }
+  const progressMap = { pendiente:10, preparando:40, listo:80 };
+  el.innerHTML = domicilios.map(o=>`
+    <div class="delivery-card">
+      <div class="delivery-card-header">
+        <div>
+          <div class="delivery-id">#${o.id}</div>
+          <div class="delivery-customer">${o.customer || o.table}</div>
+          <div class="delivery-address">📍 ${o.address || 'Sin dirección'}</div>
+        </div>
+        ${statusBadge(o.status)}
+      </div>
+      <div style="margin-top:10px;font-size:13px;color:var(--muted);">
+        ${o.items.map(i=>`${i.qty}× ${i.name}`).join(' · ')}
+      </div>
+      <div style="margin-top:8px;color:var(--accent2);font-weight:600;">$${o.total.toFixed(2)}</div>
+      <div class="delivery-progress">
+        <div class="progress-bar"><div class="progress-fill" style="width:${progressMap[o.status]||0}%"></div></div>
+        <div class="delivery-steps"><span>Recibido</span><span>Cocina</span><span>Listo</span><span>Entregado</span></div>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:8px;">
+        ${o.status!=='entregado'&&o.status!=='cancelado'?`<button class="btn btn-success btn-sm" onclick="advanceOrder(${o.id});renderDeliveries()">Avanzar →</button>`:''}
+        <button class="btn btn-ghost btn-sm" onclick="viewOrder(${o.id})">Detalle</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════════════════
+// MENU / PRICES
+// ══════════════════════════════════════════════════════
+function renderPrices() {
+  const cats = [...new Set(menuItems.map(m=>m.cat))];
+  const el = document.getElementById('price-categories');
+  el.innerHTML = cats.map(cat=>`
+    <div class="price-cat-card">
+      <div class="price-cat-header">
+        <div class="price-cat-title">${cat}</div>
+        <span class="chip">${menuItems.filter(m=>m.cat===cat).length} items</span>
+      </div>
+      ${menuItems.filter(m=>m.cat===cat).map(m=>`
+        <div class="price-item">
+          <div>
+            <div style="font-size:13.5px;">${m.name}</div>
+            <div style="font-size:11px;color:var(--muted);">Costo: $${m.cost.toFixed(2)} · Margen: ${Math.round((m.price-m.cost)/m.price*100)}%</div>
+          </div>
+          <div class="flex-gap">
+            <span style="color:var(--accent);font-weight:600;">$${m.price.toFixed(2)}</span>
+            <span class="badge ${m.available?'badge-green':'badge-red'}">${m.available?'✓':'✕'}</span>
+            <div class="price-item-actions">
+              <button class="btn btn-ghost btn-sm" onclick="toggleAvailability(${m.id})">${m.available?'Pausar':'Activar'}</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteMenuItem(${m.id})">✕</button>
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+function toggleAvailability(id) {
+  const m = menuItems.find(x=>x.id===id);
+  if(m) { m.available=!m.available; renderPrices(); showToast(m.name+' '+(m.available?'activado':'pausado'), m.available?'✅':'⏸️'); }
+}
+
+function deleteMenuItem(id) {
+  menuItems = menuItems.filter(x=>x.id!==id);
+  renderPrices();
+  showToast('Platillo eliminado', '✕');
+}
+
+function openMenuModal() { openModal('modal-menu'); }
+
+function saveMenuItem() {
+  const name = document.getElementById('m-nombre').value.trim();
+  const cat = document.getElementById('m-cat').value;
+  const price = parseFloat(document.getElementById('m-precio').value)||0;
+  const cost = parseFloat(document.getElementById('m-costo').value)||0;
+  const desc = document.getElementById('m-desc').value.trim();
+  const available = document.getElementById('m-disp').value==='true';
+  if(!name||!price) { showToast('Completa nombre y precio', '⚠️'); return; }
+  menuItems.push({ id:Date.now(), name, cat, price, cost, desc, available });
+  closeModal('modal-menu');
+  renderPrices();
+  document.getElementById('m-nombre').value='';
+  document.getElementById('m-precio').value='';
+  document.getElementById('m-costo').value='';
+  document.getElementById('m-desc').value='';
+  showToast('Platillo agregado: '+name, '✓');
+}
+
+// ══════════════════════════════════════════════════════
+// USERS
+// ══════════════════════════════════════════════════════
+const roleColors = { Gerente:'#e84b6a', Mesero:'#e8b84b', Cocinero:'#4be8a0', Repartidor:'#4b9be8', Encargado:'#c04be8' };
+const roleEmoji = { Gerente:'👔', Mesero:'🍽️', Cocinero:'👨‍🍳', Repartidor:'🛵', Encargado:'📋' };
+
+function renderUsers() {
+  const tbody = document.getElementById('users-tbody');
+  if(!tbody) return;
+  tbody.innerHTML = users.map(u=>`
+    <tr>
+      <td>
+        <div class="flex-gap">
+          <div class="user-avatar" style="background:${roleColors[u.role]||'var(--accent)'}">${u.name[0]}</div>
+          <div>
+            <div style="font-size:13.5px;font-weight:500;">@${u.username}</div>
+          </div>
+        </div>
+      </td>
+      <td>${u.name} ${u.lastname}</td>
+      <td>
+        <span class="badge" style="background:${roleColors[u.role]}22;color:${roleColors[u.role]};border:1px solid ${roleColors[u.role]}44;">
+          ${roleEmoji[u.role]} ${u.role}
+        </span>
+      </td>
+      <td>${u.turno}</td>
+      <td><span class="badge ${u.active?'badge-green':'badge-red'}">${u.active?'Activo':'Inactivo'}</span></td>
+      <td>
+        <div class="flex-gap">
+          <button class="btn btn-ghost btn-sm" onclick="toggleUser(${u.id})">${u.active?'Desactivar':'Activar'}</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id})">✕</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function toggleUser(id) {
+  const u = users.find(x=>x.id===id);
+  if(u) { u.active=!u.active; renderUsers(); showToast(u.name+' '+(u.active?'activado':'desactivado'), u.active?'✅':'🚫'); }
+}
+
+function deleteUser(id) {
+  users = users.filter(x=>x.id!==id);
+  renderUsers();
+  showToast('Usuario eliminado','✕');
+}
+
+function openUserModal() { openModal('modal-usuario'); }
+
+function saveUser() {
+  const name = document.getElementById('u-nombre').value.trim();
+  const lastname = document.getElementById('u-apellido').value.trim();
+  const username = document.getElementById('u-user').value.trim();
+  const role = document.getElementById('u-rol').value;
+  const turno = document.getElementById('u-turno').value;
+  if(!name||!username) { showToast('Completa nombre y usuario', '⚠️'); return; }
+  users.push({ id:Date.now(), username, name, lastname, role, turno, active:true });
+  closeModal('modal-usuario');
+  renderUsers();
+  ['u-nombre','u-apellido','u-user','u-pass'].forEach(id=>document.getElementById(id).value='');
+  showToast('Usuario registrado: '+name, '✓');
+}
+
+// ══════════════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if(e.target===m) m.classList.remove('open'); });
+});
+
+let toastTimer;
+function showToast(msg, icon='✓') {
+  clearTimeout(toastTimer);
+  document.getElementById('toast-msg').textContent = msg;
+  document.getElementById('toast-icon').textContent = icon;
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+function refreshAll() { renderDashboard(); }
+
+// order type change
+document.getElementById('order-type').addEventListener('change', function() {
+  const ag = document.getElementById('address-group');
+  ag.style.display = this.value==='domicilio' ? 'block' : 'none';
+});
+</script>
+</body>
+</html>
